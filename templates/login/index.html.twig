@@ -1,80 +1,101 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello LoginController!{% endblock %}
+{% block title %}Log in with Smart-ID{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="login-card"
+     id="smart-id-login"
+     data-device-link-url="{{ path('login_start_device_link') }}"
+     data-notification-url="{{ path('login_start_notification') }}"
+     data-qr-code-url="{{ path('login_qr_code') }}"
+     data-status-url="{{ path('login_status') }}"
+     data-signed-in-url="{{ path('blog') }}"
+     data-csrf-token="{{ csrf_token('smart_id_login') }}">
 
-<div class="img-thumbnail" style="background-color: #313131;
-            background-size: unset; width: 100%; height: 100vh;">
+    <h1 class="h3 text-center mb-4">Log in with Smart-ID</h1>
 
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-12 mx-auto">
-                <div id="first">
-                    <div class="myform form ">
-                        <div class="logo mb-3">
-                            <div class="col-md-12 text-center">
-                                <h1>Login</h1>
-                            </div>
-                        </div>
-                        <form action="{{ path('start_login') }}" method="post" id="loginForm">
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">Country</label>
-                                <select class="form-control" name="country" form="loginForm">
-                                    <option {% if country == "EE" %} selected {% endif %} value="EE">Estonia</option>
-                                    <option {% if country == "LV" %} selected {% endif %} value="LV">Latvia</option>
-                                    <option {% if country == "LT" %} selected {% endif %} value="LT">Lithuania</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="exampleInputEmail1">National identity code</label>
-                                {% if personal_id %}
-                                    <input class="form-control" type="text" name="personal-id" value="{{ personal_id }}" disabled>
-                                {% else %}
-                                    <input class="form-control" type="text" name="personal-id">
-                                {% endif %}
-                            </div>
+    <div class="login-tabs" role="tablist" aria-label="How to log in">
+        <button type="button" class="login-tab" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="true" data-flow="qr">QR code</button>
+        <button type="button" class="login-tab" role="tab" id="tab-id" aria-controls="panel-id" aria-selected="false" data-flow="id">Identity code</button>
+    </div>
 
-                            <div class="col-md-12 text-center ">
-                                <input type="submit" value="Sign in with Smart-ID" class="btn btn-success">
-                            </div>
+    <section class="login-panel" role="tabpanel" id="panel-qr" aria-labelledby="tab-qr">
+        <div class="app-link" data-role="app-link-block" hidden>
+            <div class="d-grid">
+                <a class="btn btn-primary btn-lg" data-role="app-link">Open the Smart-ID app</a>
+            </div>
+            <p class="app-link-or">or scan the QR code with another device</p>
+        </div>
 
-                            {% if verification_code %}
-                                <div class="col-md-12 text-center">
-                                    <h3 style="display: inline">Your control code: </h3>
-                                    <h2 style="display: inline">{{ verification_code }}</h2>
-                                </div>
-                            {% endif %}
+        <p class="text-center" data-role="qr-intro">Open the Smart-ID app on your phone and scan this code with it.</p>
 
-                            {% if login_error %}
-                                <div class="col-md-12 text-center">
-                                    <p class="error">{{ login_error }}</p>
-                                </div>
-                            {% endif %}
-                            {% if errors %}
-                                {% for e in errors %}
-                                    <div class="col-md-12 text-center">
-                                        <p class="error">{{ login_error }}</p>
-                                    </div>
-                                {% endfor %}
-                            {% endif %}
-                        </form>
+        <div class="qr-code">
+            <img data-role="qr-image" alt="QR code for logging in with Smart-ID" hidden>
+            <div class="qr-code-placeholder" data-role="qr-placeholder">Preparing the QR code…</div>
+        </div>
 
-                    </div>
-                </div>
+        <p class="login-status" data-role="qr-status" aria-live="polite"></p>
+        <div class="text-center">
+            <button type="button" class="btn btn-primary" data-role="qr-retry" hidden>Show a new QR code</button>
+        </div>
+
+        {% if demo %}
+            <p class="login-note" data-role="app-link-missing" hidden>
+                On a phone this page can also open the Smart-ID app directly, but only when the demo is served
+                over HTTPS. The README explains how.
+            </p>
+        {% endif %}
+    </section>
+
+    <section class="login-panel" role="tabpanel" id="panel-id" aria-labelledby="tab-id" hidden>
+        <form data-role="id-form" novalidate>
+            <div class="mb-3">
+                <label class="form-label" for="country">Country</label>
+                <select class="form-select" id="country" name="country">
+                    {% for code, name in countries %}
+                        <option value="{{ code }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="identity-code">National identity code</label>
+                <input class="form-control" type="text" id="identity-code" name="identityCode"
+                       inputmode="numeric" autocomplete="off" required
+                       {% if demo %}placeholder="40504040001"{% endif %}>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Log in with Smart-ID</button>
+            </div>
+        </form>
+
+        <div data-role="id-waiting" hidden>
+            <p class="text-center mb-1">Your verification code</p>
+            <p class="verification-code" data-role="verification-code"></p>
+            <p class="text-center">
+                A notification was sent to your phone. Make sure the Smart-ID app shows the same code before you enter your PIN.
+            </p>
+            <div class="text-center">
+                <button type="button" class="btn btn-link" data-role="id-cancel">Start over</button>
             </div>
         </div>
-    </div>
-    {% if verification_code %}
-    <script>
-        fetch("/login", {
-            method: "POST"
-        }).then(r => window.location="/blog")
-    </script>
+
+        <p class="login-status" data-role="id-status" aria-live="polite"></p>
+    </section>
+
+    <form method="post" action="{{ path('login_complete') }}" data-role="complete-form" hidden>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('smart_id_login') }}">
+    </form>
+
+    <noscript>
+        <p class="alert alert-warning mt-3 mb-0">Logging in needs JavaScript: the page has to keep the QR code fresh and wait for your answer.</p>
+    </noscript>
+
+    {% if demo %}
+        <p class="login-note">
+            This is the Smart-ID <strong>demo environment</strong>: the QR code needs a Smart-ID demo account.
+            To try it without a phone, choose <em>Identity code</em> and use Estonia with <code>40504040001</code>,
+            a test account that confirms automatically.
+        </p>
     {% endif %}
 </div>
 {% endblock %}

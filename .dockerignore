@@ -1,0 +1,10 @@
+.git
+.idea
+.env.local
+.env.*.local
+/var/
+/vendor/
+/assets/vendor/
+/public/assets/
+/public/bundles/
+/node_modules/
