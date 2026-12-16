@@ -1,33 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        {% block stylesheets %}
-            <link rel="stylesheet" href="{{ asset('build/app.css') }}" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Smart-ID PHP demo{% endblock %}</title>
+        <link rel="icon" href="data:,">
+        {% block stylesheets %}{% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
     <body>
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-11 text-center">
-                <h1>This is a Smart-ID PHP symfony demo application. <a target="_blank" rel="noopener noreferrer" href="https://github.com/SK-EID/smart-id-documentation/wiki/Environment-technical-parameters">List of test users</a></h1>
-            </div>
-            <div class="col-sm-1" align="right">
-                {% if is_granted('IS_AUTHENTICATED_FULLY') %}
-                    <form action="{{ path('logout') }}">
-                        <input type="submit" value="logout" class="btn btn-primary">
+        <header class="site-header">
+            <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <strong>Smart-ID PHP demo</strong>
+                    <span class="site-header-note">
+                        A Symfony application that signs people in with the Smart-ID PHP client.
+                        <a href="https://sk-eid.github.io/smart-id-documentation/test_accounts.html" target="_blank" rel="noopener noreferrer">Test accounts</a>
+                    </span>
+                </div>
+                {% if is_granted('ROLE_USER') %}
+                    <form method="post" action="{{ path('logout') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
                     </form>
-                {% else %}
                 {% endif %}
             </div>
-        </div>
-    </div>
+        </header>
 
-        {% block body %}
-        {% endblock %}
-        {% block javascripts %}
-            <script src="{{ asset('build/app.js') }}"></script>
-        {% endblock %}
+        <main class="container">
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger mt-4 mb-0" role="alert">{{ message }}</div>
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>

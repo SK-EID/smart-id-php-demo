@@ -1,0 +1,133 @@
+body {
+    background-color: #313131;
+    min-height: 100vh;
+}
+
+.site-header {
+    background-color: #1f1f1f;
+    color: #fff;
+    padding: 0.75rem 0;
+}
+
+.site-header-note {
+    color: #c9c9c9;
+    margin-left: 0.5rem;
+}
+
+.site-header a {
+    color: #9fd3ff;
+}
+
+.login-card,
+.blog-card {
+    background-color: #fff;
+    border-radius: 1rem;
+    margin: 2rem auto;
+    padding: 2rem;
+}
+
+.login-card {
+    max-width: 34rem;
+}
+
+.blog-card {
+    max-width: 60rem;
+}
+
+.blog-form {
+    max-width: 36rem;
+}
+
+.login-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    background-color: #eef0f2;
+    border-radius: 0.6rem;
+    padding: 0.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.login-tab {
+    background: none;
+    border: 0;
+    border-radius: 0.45rem;
+    color: #495057;
+    font-weight: 500;
+    padding: 0.5rem;
+}
+
+.login-tab[aria-selected="true"] {
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    color: #111;
+}
+
+.app-link {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.app-link-or {
+    color: #6c757d;
+    margin: 1.5rem 0 0;
+}
+
+.qr-code {
+    aspect-ratio: 1;
+    margin: 0 auto;
+    max-width: 30rem;
+    width: 100%;
+}
+
+.qr-code img {
+    background-color: #fff;
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
+.qr-code-placeholder {
+    align-items: center;
+    background-color: #f4f5f6;
+    border-radius: 0.5rem;
+    color: #6c757d;
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    padding: 1rem;
+    text-align: center;
+}
+
+.verification-code {
+    font-size: 3.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.3rem;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.login-status {
+    color: #495057;
+    margin: 1rem 0 0.5rem;
+    min-height: 1.5rem;
+    text-align: center;
+}
+
+.login-status.is-error {
+    color: #b02a37;
+    font-weight: 500;
+}
+
+.login-note {
+    border-top: 1px solid #dee2e6;
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1rem;
+}
+
+[hidden] {
+    display: none !important;
+}

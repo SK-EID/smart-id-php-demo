@@ -1,25 +1,29 @@
-# config/packages/security.yaml
-
+# yaml-language-server: $schema=../schema.json
 security:
-  providers:
-    authors:
-      entity:
-        class: App\Entity\Author
-  firewalls:
-#    verif:
-#      pattern: /verificationcode
-#      security: false
-    main:
-      anonymous: lazy
+    providers:
+        authors:
+            entity:
+                class: App\Entity\Author
+                property: username
 
-      logout:
-        path: logout
-        target: login
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        main:
+            lazy: true
+            provider: authors
+            user_checker_on_refresh: true
 
-      guard:
-        provider: authors
-        authenticators:
-          - smart_authenticator
-  access_control:
-    - {path: '^/blog', roles: ROLE_ADMIN}
-    - { path: '^/verificationcode', roles: IS_AUTHENTICATED_ANONYMOUSLY }
+            custom_authenticators:
+                - App\Security\SmartIdAuthenticator
+            entry_point: App\Security\SmartIdAuthenticator
+
+            logout:
+                path: logout
+                target: login
+                enable_csrf: true
+
+    access_control:
+        - { path: ^/blog, roles: ROLE_USER }
+        - { path: ^/newPost, roles: ROLE_USER }

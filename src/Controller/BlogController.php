@@ -2,66 +2,61 @@
 
 namespace App\Controller;
 
+use App\Entity\Author;
 use App\Entity\BlogPost;
 use App\Repository\BlogPostRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\Security;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_USER')]
 class BlogController extends AbstractController
 {
-
-    /**
-     * @var BlogPostRepository
-     */
-    private $blogPostRepository;
-    /**
-     * @var EntityManagerInterface
-     */
-    private $objectManager;
-
-    public function __construct(BlogPostRepository $blogPostRepository, EntityManagerInterface $objectManager)
-    {
-        $this->blogPostRepository = $blogPostRepository;
-        $this->objectManager = $objectManager;
+    public function __construct(
+        private readonly BlogPostRepository $blogPosts,
+    ) {
     }
 
-    /**
-     * @Route("/blog", name="blog")
-     */
-    public function showPosts(Security $security, Request $request)
+    #[Route('/blog', name: 'blog', methods: ['GET'])]
+    public function showPosts(#[CurrentUser] Author $author): Response
     {
-        $user = $security->getUser();
-        $blogPosts = $this->blogPostRepository->findBy(["author" => $user->getId()]);
-        $blogPostsAll = $this->blogPostRepository->findAll();
-
         return $this->render('blog/index.html.twig', [
-            'controller_name' => 'BlogController',
-            'users_posts' => $blogPosts,
-            'blog_posts_all' => $blogPostsAll,
-            'user' => $user,
-            'full_name' => $request->getSession()->get("full_name")
+            'author' => $author,
+            'blog_posts_all' => $this->blogPosts->findBy([], ['id' => 'DESC']),
         ]);
     }
 
-    /**
-     * @Route("/newPost", name="postblog", methods="POST")
-     */
-    public function addPost(Request $request, Security $security) {
-        $user = $security->getUser();
-        $dateTime = new \DateTime();
-        $blogPost = new BlogPost();
-        $blogPost->setTitle($request->get("title"));
-        $blogPost->setDescription($request->get("description"));
-        $blogPost->setBody($request->get("body"));
-        $blogPost->setAuthor($user);
-        $blogPost->setCreateAt($dateTime);
-        $blogPost->setUpdatedAt($dateTime);
-        $blogPost->setSlug("slug");
-        $this->objectManager->persist($blogPost);
-        $this->objectManager->flush();
-        return $this->showPosts($security, $request);
+    #[Route('/newPost', name: 'postblog', methods: ['POST'])]
+    public function addPost(Request $request, #[CurrentUser] Author $author): Response
+    {
+        $form = $request->getPayload();
+
+        if (!$this->isCsrfTokenValid('new_post', $form->getString('_csrf_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        $title = trim($form->getString('title'));
+        if ('' === $title) {
+            $this->addFlash('error', 'A post needs a title.');
+
+            return $this->redirectToRoute('blog');
+        }
+
+        $now = new \DateTimeImmutable();
+        $this->blogPosts->save(
+            (new BlogPost())
+                ->setTitle($title)
+                ->setDescription(trim($form->getString('description')))
+                ->setBody(trim($form->getString('body')))
+                ->setSlug('slug')
+                ->setAuthor($author)
+                ->setCreateAt($now)
+                ->setUpdatedAt($now)
+        );
+
+        return $this->redirectToRoute('blog');
     }
 }
